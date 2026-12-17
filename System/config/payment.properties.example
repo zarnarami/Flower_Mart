@@ -1,0 +1,7 @@
+# Copy to System/config/payment.properties and enter Razorpay Test/Live API keys.
+# Environment variables FLOWERMART_RAZORPAY_KEY_ID and FLOWERMART_RAZORPAY_KEY_SECRET override these values.
+# NEVER commit real payment keys or secrets to GitHub.
+
+razorpay.keyId=
+razorpay.keySecret=
+payment.currency=INR

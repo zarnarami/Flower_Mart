@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFDFB"/>
+      <stop offset="100%" stop-color="#FFF5F2"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#3C3033" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <path d="M270 315 L295 535" stroke="#5E8959" stroke-width="10" stroke-linecap="round"/>
+    <path d="M350 325 L310 535" stroke="#6E9968" stroke-width="9" stroke-linecap="round"/>
+    <!-- Golden Chrysanthemum -->
+    <g transform="translate(260, 230)">
+      <g fill="#F2B830">
+        <ellipse rx="14" ry="82" transform="rotate(0)"/>
+        <ellipse rx="14" ry="82" transform="rotate(15)"/>
+        <ellipse rx="14" ry="82" transform="rotate(30)"/>
+        <ellipse rx="14" ry="82" transform="rotate(45)"/>
+        <ellipse rx="14" ry="82" transform="rotate(60)"/>
+        <ellipse rx="14" ry="82" transform="rotate(75)"/>
+        <ellipse rx="14" ry="82" transform="rotate(90)"/>
+        <ellipse rx="14" ry="82" transform="rotate(105)"/>
+        <ellipse rx="14" ry="82" transform="rotate(120)"/>
+        <ellipse rx="14" ry="82" transform="rotate(135)"/>
+        <ellipse rx="14" ry="82" transform="rotate(150)"/>
+        <ellipse rx="14" ry="82" transform="rotate(165)"/>
+      </g>
+      <circle r="44" fill="#FAD25A"/>
+      <circle r="24" fill="#E39D17"/>
+    </g>
+    <!-- White Pompom Chrysanthemum -->
+    <g transform="translate(365, 290) scale(0.78)">
+      <g fill="#F6F3EC" stroke="#E6DFD3" stroke-width="2">
+        <ellipse rx="15" ry="78" transform="rotate(0)"/>
+        <ellipse rx="15" ry="78" transform="rotate(22.5)"/>
+        <ellipse rx="15" ry="78" transform="rotate(45)"/>
+        <ellipse rx="15" ry="78" transform="rotate(67.5)"/>
+        <ellipse rx="15" ry="78" transform="rotate(90)"/>
+        <ellipse rx="15" ry="78" transform="rotate(112.5)"/>
+        <ellipse rx="15" ry="78" transform="rotate(135)"/>
+        <ellipse rx="15" ry="78" transform="rotate(157.5)"/>
+      </g>
+      <circle r="34" fill="#FFFFFF"/>
+      <circle r="18" fill="#E9ECAA"/>
+    </g>
+  </g>
+</svg>

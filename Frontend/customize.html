@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Your Own Bouquet — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Build Your Own Bouquet</span></div>
+      <h1>Dream Bouquet Studio</h1>
+      <p>Design your own floating floral story across 8 interactive steps with live INR calculation.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container" id="bouquet-builder-app">
+      <div class="builder-layout">
+        <div>
+          <section class="builder-step-card">
+            <div class="builder-step-header">
+              <span class="step-badge">1</span>
+              <div>
+                <h3>Select Flowers</h3>
+                <p style="font-size:0.84rem;">Choose multiple pastel and heritage flower varieties.</p>
+              </div>
+            </div>
+            <div class="builder-flower-grid" id="builder-flower-picker"></div>
+          </section>
+
+          <section class="builder-step-card">
+            <div class="builder-step-header">
+              <span class="step-badge">2</span>
+              <div>
+                <h3>Select Flower Colors</h3>
+                <p style="font-size:0.84rem;">Pick available shades for each selected flower.</p>
+              </div>
+            </div>
+            <div id="builder-color-controls"></div>
+          </section>
+
+          <section class="builder-step-card">
+            <div class="builder-step-header">
+              <span class="step-badge">3</span>
+              <div>
+                <h3>Select Stem Quantities</h3>
+                <p style="font-size:0.84rem;">Increase or decrease individual flower stem counts.</p>
+              </div>
+            </div>
+            <div id="builder-qty-controls"></div>
+          </section>
+
+          <section class="builder-step-card">
+            <div class="builder-step-header">
+              <span class="step-badge">4</span>
+              <div>
+                <h3>Select Bouquet Size</h3>
+                <p style="font-size:0.84rem;">Choose arrangement scale and delicate foliage fillers.</p>
+              </div>
+            </div>
+            <div class="option-grid" id="builder-size-options"></div>
+          </section>
+
+          <section class="builder-step-card">
+            <div class="builder-step-header">
+              <span class="step-badge">5</span>
+              <div>
+                <h3>Select Wrapping Style</h3>
+                <p style="font-size:0.84rem;">Pick the outer wrap finish for your bespoke bouquet.</p>
+              </div>
+            </div>
+            <div class="option-grid" id="builder-wrapping-options"></div>
+          </section>
+
+          <section class="builder-step-card">
+            <div class="builder-step-header">
+              <span class="step-badge">6</span>
+              <div>
+                <h3>Select Satin Ribbon Color</h3>
+                <p style="font-size:0.84rem;">Hand-tied satin bow to complement your pastel palette.</p>
+              </div>
+            </div>
+            <div class="ribbon-swatch-list" id="builder-ribbon-options"></div>
+          </section>
+
+          <section class="builder-step-card">
+            <div class="builder-step-header">
+              <span class="step-badge">7</span>
+              <div>
+                <h3>Greeting Card &amp; Personal Message</h3>
+                <p style="font-size:0.84rem;">Choose a card theme and write your personal note.</p>
+              </div>
+            </div>
+            <div class="option-grid mb-2" id="builder-card-options"></div>
+            <div class="form-group" style="margin-top:1rem; margin-bottom:0;">
+              <label for="builder-card-message" class="form-label">Personal Message on Card</label>
+              <textarea id="builder-card-message" rows="3" maxlength="200" class="form-control" placeholder="Write your heartfelt message..."></textarea>
+            </div>
+          </section>
+        </div>
+
+        <aside class="builder-summary-sticky" aria-label="Bouquet Summary">
+          <div class="builder-step-header" style="margin-bottom:1rem;">
+            <span class="step-badge">8</span>
+            <div>
+              <h3>Bouquet Summary</h3>
+              <p style="font-size:0.8rem;">Live dynamic pricing in Indian Rupees</p>
+            </div>
+          </div>
+
+          <div id="builder-summary-content"></div>
+
+          <div style="display:flex; flex-direction:column; gap:0.65rem; margin-top:1.25rem;">
+            <button type="button" id="builder-add-cart-btn" class="btn btn-primary btn-block">
+              <i data-lucide="shopping-bag"></i> Add Custom Bouquet to Cart
+            </button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <button type="button" id="builder-preview-btn" class="btn btn-secondary">
+                <i data-lucide="eye"></i> Preview Bouquet
+              </button>
+              <button type="button" id="builder-reset-btn" class="btn btn-outline-pink">
+                <i data-lucide="rotate-ccw"></i> Reset
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/bouquet-builder.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initBouquetBuilder();
+    });
+  </script>
+</body>
+</html>

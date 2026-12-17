@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="account.html">Profile</a> <span>/</span> <span>My Orders</span></div>
+      <h1>My Orders &amp; Tracking</h1>
+      <p>View placed orders, track live delivery status, download PDF invoices, or cancel eligible orders.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="account-grid">
+        <aside class="account-nav">
+          <a href="account.html"><i data-lucide="user"></i> Profile Overview</a>
+          <a href="orders.html" class="active"><i data-lucide="package"></i> My Orders</a>
+          <a href="wishlist.html"><i data-lucide="heart"></i> My Wishlist</a>
+          <a href="cart.html"><i data-lucide="shopping-bag"></i> Shopping Cart</a>
+        </aside>
+
+        <div>
+          <div class="card-panel mb-3">
+            <h3 style="margin-bottom:0.75rem;">Track an Order by ID</h3>
+            <form id="track-order-form" style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+              <input type="text" id="track-order-id" class="form-control" placeholder="Enter Order ID (e.g., ORD-20261210-0001)" style="flex:1; min-width:220px;" required />
+              <button type="submit" class="btn btn-primary btn-sm">Track Order</button>
+            </form>
+            <div id="track-order-result" class="mt-2"></div>
+          </div>
+          <div id="orders-list-root"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const root = document.getElementById('orders-list-root');
+      const trackForm = document.getElementById('track-order-form');
+      const trackResult = document.getElementById('track-order-result');
+      const token = window.DemoSession.getToken();
+
+      async function loadOrders() {
+        if (!token) {
+          root.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon"><i data-lucide="package"></i></div>
+              <h3>Sign in to View Your Orders</h3>
+              <p>Order history, tracking, invoice downloads, and cancellation require an active customer session.</p>
+              <a href="login.html?redirect=orders.html" class="btn btn-primary">Sign In</a>
+            </div>
+          `;
+          window.refreshIcons();
+          return;
+        }
+
+        try {
+          const res = await window.FlowerMartAPI.request('/api/orders');
+          const orders = res.orders || [];
+          if (orders.length === 0) {
+            root.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="shopping-bag"></i></div>
+                <h3>No Orders Yet</h3>
+                <p>Explore our fresh flowers and place your first Cash on Delivery order.</p>
+                <a href="flowers.html" class="btn btn-primary">Browse Flowers</a>
+              </div>
+            `;
+            window.refreshIcons();
+            return;
+          }
+
+          root.innerHTML = [...orders].reverse().map(ord => `
+            <article class="card-panel mb-2">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; border-bottom:1px solid rgba(217,200,234,0.5); padding-bottom:0.85rem; margin-bottom:0.85rem;">
+                <div>
+                  <strong style="font-size:1.05rem;">Order #${ord.orderId}</strong>
+                  <div class="text-muted" style="font-size:0.82rem;">Placed: ${ord.createdAt} &bull; Payment: ${ord.paymentMethod} (${ord.paymentStatus}) &bull; Invoice: ${ord.invoiceNumber}</div>
+                </div>
+                <span class="badge ${ord.status === 'DELIVERED' ? 'badge-sage' : ord.status === 'CANCELLED' ? 'badge-luxury' : 'badge-pink'}">${ord.status}</span>
+              </div>
+              <div style="font-size:0.88rem; margin-bottom:0.75rem;">
+                <strong>Items:</strong> ${(ord.items || []).map(i => `${i.flowerName} &times; ${i.quantity} (${i.formattedLineTotal})`).join(', ')}
+                ${ord.bouquetDetails ? `
+                  <div style="margin-top:0.5rem; font-size:0.8rem; background:linear-gradient(135deg, rgba(248,221,229,0.35), rgba(220,239,250,0.35)); padding:0.55rem 0.75rem; border-radius:12px; border:var(--glass-border);">
+                    <strong>Custom Bouquet Details:</strong> ${ord.bouquetDetails}
+                    ${ord.bouquetAddonCharges > 0 ? `<div class="text-muted">Size/Wrap/Ribbon/Card Add-on Charges: ${ord.formattedBouquetAddons}</div>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem;">
+                <div class="text-muted" style="font-size:0.82rem;">Deliver to: ${ord.deliveryAddress}</div>
+                <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+                  <strong style="font-size:1.1rem;">Total: <span class="text-pink">${ord.formattedTotal}</span></strong>
+                  <button type="button" class="btn btn-secondary btn-sm" data-pdf-order="${ord.orderId}" data-pdf-inv="${ord.invoiceNumber}">PDF Invoice</button>
+                  ${(ord.status === 'PLACED' || ord.status === 'CONFIRMED' || ord.status === 'PACKED')
+                    ? `<button type="button" class="btn btn-outline-pink btn-sm" data-cancel-order="${ord.orderId}">Cancel Order</button>`
+                    : ''}
+                </div>
+              </div>
+            </article>
+          `).join('');
+
+          root.querySelectorAll('[data-pdf-order]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const oid = btn.getAttribute('data-pdf-order');
+              const inv = btn.getAttribute('data-pdf-inv');
+              window.FlowerMartAPI.downloadPdf(`/api/invoices/pdf?orderId=${encodeURIComponent(oid)}`, `${inv}.pdf`)
+                .catch(err => window.showToast(err.message, 'warning'));
+            });
+          });
+
+          root.querySelectorAll('[data-cancel-order]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const oid = btn.getAttribute('data-cancel-order');
+              try {
+                await window.FlowerMartAPI.request('/api/orders/cancel', {
+                  method: 'POST',
+                  body: { orderId: oid }
+                });
+                window.showToast(`Order ${oid} cancelled and flower stock restored.`, 'info');
+                loadOrders();
+              } catch (err) {
+                window.showToast(err.message, 'warning');
+              }
+            });
+          });
+          window.refreshIcons();
+        } catch (err) {
+          root.innerHTML = `<div class="card-panel"><p class="text-muted">${err.message}</p></div>`;
+        }
+      }
+
+      if (trackForm) {
+        trackForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          const oid = document.getElementById('track-order-id').value.trim();
+          if (!oid) return;
+          try {
+            const res = await window.FlowerMartAPI.request(`/api/orders/track?orderId=${encodeURIComponent(oid)}`);
+            trackResult.innerHTML = `
+              <div style="padding:0.75rem 1rem; border-radius:12px; background:rgba(224,240,229,0.5); border:var(--glass-border); font-size:0.88rem;">
+                <strong>${res.orderId}</strong> &bull; Status: <strong>${res.status}</strong> &bull; Payment: <strong>${res.paymentStatus}</strong> &bull; Total: <strong>${res.order.formattedTotal}</strong>
+              </div>
+            `;
+          } catch (err) {
+            trackResult.innerHTML = `<div class="text-pink" style="font-size:0.85rem;">${err.message}</div>`;
+          }
+        });
+      }
+
+      loadOrders();
+    });
+  </script>
+</body>
+</html>

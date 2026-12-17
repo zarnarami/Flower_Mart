@@ -1,0 +1,45 @@
+# Compiled Java binaries & build outputs
+Backend/out/
+System/out/
+out/
+target/
+build/
+*.class
+*.jar.bak
+*.war
+*.ear
+
+# Private configuration, credentials & environment secrets
+System/config/*.properties
+!System/config/*.properties.example
+.env
+.env.*
+!.env.example
+
+# Database dumps & private backups (keep schema Backend/Database/database.sql tracked)
+*.dump
+*.sql.gz
+*.sql.bak
+*backup*.sql
+
+# Runtime logs & temporary files
+logs/
+System/logs/*.log
+*.log
+*.tmp
+*.bak
+*.swp
+
+# VS Code & IDEs
+.vscode/
+*.code-workspace
+.idea/
+*.iml
+
+# Windows & macOS OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+.DS_Store

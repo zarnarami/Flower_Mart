@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Profile</span></div>
+      <h1>My Floral Profile</h1>
+      <p>Manage your demo profile, saved wishlist, and recent orders.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="account-grid">
+        <aside class="account-nav">
+          <a href="account.html" class="active"><i data-lucide="user"></i> Profile Overview</a>
+          <a href="orders.html"><i data-lucide="package"></i> My Orders</a>
+          <a href="wishlist.html"><i data-lucide="heart"></i> My Wishlist</a>
+          <a href="cart.html"><i data-lucide="shopping-bag"></i> Shopping Cart</a>
+          <a href="customize.html"><i data-lucide="wand-2"></i> Bouquet Studio</a>
+          <button type="button" id="account-logout-btn" class="btn btn-outline-pink btn-sm mt-2">
+            <i data-lucide="log-out"></i> Sign Out
+          </button>
+        </aside>
+
+        <div id="account-content-area"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const area = document.getElementById('account-content-area');
+      const logoutBtn = document.getElementById('account-logout-btn');
+      const token = window.DemoSession.getToken();
+
+      if (!token) {
+        area.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon"><i data-lucide="user-circle"></i></div>
+            <h3>Browsing as a Guest</h3>
+            <p>Sign in with your Flower Mart account to manage your profile, saved addresses, and orders.</p>
+            <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+              <a href="login.html" class="btn btn-primary">Sign In</a>
+              <a href="register.html" class="btn btn-secondary">Register Account</a>
+            </div>
+          </div>
+        `;
+        logoutBtn.classList.add('hidden');
+        window.refreshIcons();
+        return;
+      }
+
+      async function renderAccount() {
+        let user = window.DemoSession.getUser();
+        let orders = [];
+        let addresses = [];
+        try {
+          const profRes = await window.FlowerMartAPI.request('/api/users/profile');
+          user = profRes.user;
+          window.DemoSession.setUser(user);
+        } catch (err) {
+          if (err.status === 401) {
+            window.DemoSession.logout();
+            window.location.href = 'login.html';
+            return;
+          }
+        }
+        try {
+          const ordRes = await window.FlowerMartAPI.request('/api/orders');
+          orders = ordRes.orders || [];
+        } catch (e) {}
+        try {
+          const adrRes = await window.FlowerMartAPI.request('/api/addresses');
+          addresses = adrRes.addresses || [];
+        } catch (e) {}
+
+        area.innerHTML = `
+          <div class="card-panel mb-3">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.1rem;">
+              <div>
+                <span class="badge badge-pink mb-1">Verified Customer Session</span>
+                <h2>${user ? user.name : 'Customer'}</h2>
+                <p class="text-muted">${user ? user.email : ''} &bull; ${user ? user.phone : ''}</p>
+              </div>
+              <a href="customize.html" class="btn btn-primary btn-sm"><i data-lucide="wand-2"></i> Design New Bouquet</a>
+            </div>
+
+            <form id="profile-update-form" style="border-top:1px solid rgba(217,200,234,0.45); padding-top:1rem;">
+              <h3 style="font-size:1.15rem; margin-bottom:0.85rem;">Edit Profile Details</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="prof-name">Full Name</label>
+                  <input type="text" id="prof-name" class="form-control" value="${user ? user.name : ''}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-email">Email Address</label>
+                  <input type="email" id="prof-email" class="form-control" value="${user ? user.email : ''}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-phone">Mobile Number</label>
+                  <input type="tel" id="prof-phone" class="form-control" value="${user ? user.phone : ''}" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-secondary btn-sm">Save Profile Changes</button>
+            </form>
+          </div>
+
+          <div class="grid-3 mb-3">
+            <div class="card-panel text-center">
+              <strong style="font-size:1.85rem; color:var(--rose-accent);">${orders.length}</strong>
+              <p class="text-muted">Orders Placed</p>
+              <a href="orders.html" class="btn btn-secondary btn-sm mt-2">View &amp; Track Orders</a>
+            </div>
+            <div class="card-panel text-center">
+              <strong style="font-size:1.85rem; color:var(--lilac-accent);">${window.WishlistStore.getIds().length}</strong>
+              <p class="text-muted">Saved in Wishlist</p>
+              <a href="wishlist.html" class="btn btn-secondary btn-sm mt-2">Open Wishlist</a>
+            </div>
+            <div class="card-panel text-center">
+              <strong style="font-size:1.85rem; color:var(--sage-ink);">${window.CartStore.getTotalCount()}</strong>
+              <p class="text-muted">Items in Cart</p>
+              <a href="cart.html" class="btn btn-secondary btn-sm mt-2">Open Cart</a>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <h3 style="margin-bottom:1rem;">Delivery Addresses (${addresses.length})</h3>
+            <div class="mb-3" id="address-list-host">
+              ${addresses.length === 0 ? '<p class="text-muted">No saved addresses yet. Add your first delivery address below.</p>' : addresses.map(a => `
+                <div style="padding:0.85rem 1rem; border:1px solid rgba(217,200,234,0.65); border-radius:14px; margin-bottom:0.65rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                  <div>
+                    <strong>${a.fullName}</strong> <span class="badge ${a.isDefault ? 'badge-pink' : 'badge-sage'}">${a.addressType}${a.isDefault ? ' (Default)' : ''}</span>
+                    <div class="text-muted" style="font-size:0.85rem;">${a.streetAddress}${a.landmark ? ', ' + a.landmark : ''}, ${a.city}, ${a.state} - ${a.pincode} &bull; ${a.phone}</div>
+                  </div>
+                  <div style="display:flex; gap:0.45rem;">
+                    ${!a.isDefault ? `<button type="button" class="btn btn-secondary btn-sm" data-set-default-addr="${a.addressId}">Set Default</button>` : ''}
+                    <button type="button" class="btn btn-outline-pink btn-sm" data-delete-addr="${a.addressId}">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <form id="add-address-form" style="border-top:1px solid rgba(217,200,234,0.45); padding-top:1rem;">
+              <h4 style="margin-bottom:0.75rem;">Add New Address</h4>
+              <div class="form-row">
+                <div class="form-group"><input type="text" id="adr-name" class="form-control" placeholder="Full Name" value="${user ? user.name : ''}" required /></div>
+                <div class="form-group"><input type="tel" id="adr-phone" class="form-control" placeholder="10-digit Mobile" value="${user ? user.phone : ''}" required /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><input type="text" id="adr-street" class="form-control" placeholder="Street Address / Flat" required /></div>
+                <div class="form-group"><input type="text" id="adr-landmark" class="form-control" placeholder="Landmark (Optional)" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><input type="text" id="adr-city" class="form-control" value="Ahmedabad" placeholder="City" required /></div>
+                <div class="form-group"><input type="text" id="adr-state" class="form-control" value="Gujarat" placeholder="State" required /></div>
+                <div class="form-group"><input type="text" id="adr-pin" class="form-control" placeholder="6-digit Pincode" maxlength="6" required /></div>
+              </div>
+              <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+                <select id="adr-type" class="form-control" style="max-width:160px;">
+                  <option value="Home">Home</option>
+                  <option value="Work">Work</option>
+                  <option value="Other">Other</option>
+                </select>
+                <label class="filter-check"><input type="checkbox" id="adr-default" checked /> <span>Set as Default Address</span></label>
+                <button type="submit" class="btn btn-primary btn-sm">Add Address</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        const profForm = document.getElementById('profile-update-form');
+        if (profForm) {
+          profForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            try {
+              const res = await window.FlowerMartAPI.request('/api/users/profile', {
+                method: 'PUT',
+                body: {
+                  name: document.getElementById('prof-name').value.trim(),
+                  email: document.getElementById('prof-email').value.trim(),
+                  phone: document.getElementById('prof-phone').value.trim()
+                }
+              });
+              window.DemoSession.setUser(res.user);
+              window.showToast('Profile updated in backend!', 'success');
+              renderAccount();
+            } catch (err) {
+              window.showToast(err.message, 'warning');
+            }
+          });
+        }
+
+        const adrForm = document.getElementById('add-address-form');
+        if (adrForm) {
+          adrForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            try {
+              await window.FlowerMartAPI.request('/api/addresses', {
+                method: 'POST',
+                body: {
+                  fullName: document.getElementById('adr-name').value.trim(),
+                  phone: document.getElementById('adr-phone').value.trim(),
+                  streetAddress: document.getElementById('adr-street').value.trim(),
+                  landmark: document.getElementById('adr-landmark').value.trim(),
+                  city: document.getElementById('adr-city').value.trim(),
+                  state: document.getElementById('adr-state').value.trim(),
+                  pincode: document.getElementById('adr-pin').value.trim(),
+                  addressType: document.getElementById('adr-type').value,
+                  isDefault: document.getElementById('adr-default').checked
+                }
+              });
+              window.showToast('Address saved!', 'success');
+              renderAccount();
+            } catch (err) {
+              window.showToast(err.message, 'warning');
+            }
+          });
+        }
+
+        area.querySelectorAll('[data-set-default-addr]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await window.FlowerMartAPI.request('/api/addresses/default', {
+                method: 'POST',
+                body: { addressId: btn.getAttribute('data-set-default-addr') }
+              });
+              window.showToast('Default address updated.', 'success');
+              renderAccount();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        area.querySelectorAll('[data-delete-addr]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await window.FlowerMartAPI.request(`/api/addresses?addressId=${encodeURIComponent(btn.getAttribute('data-delete-addr'))}`, {
+                method: 'DELETE'
+              });
+              window.showToast('Address removed.', 'info');
+              renderAccount();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        window.refreshIcons();
+      }
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+          window.DemoSession.logout();
+          window.showToast('Signed out successfully.', 'info');
+          setTimeout(() => window.location.reload(), 500);
+        });
+      }
+
+      renderAccount();
+    });
+  </script>
+</body>
+</html>

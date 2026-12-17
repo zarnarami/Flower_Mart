@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="cart.html">Cart</a> <span>/</span> <span>Checkout</span></div>
+      <h1>Delivery &amp; Checkout</h1>
+      <p>Enter recipient delivery details and validate your demo floral order.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="demo-notice mb-3">
+        <i data-lucide="shield-check" style="flex-shrink:0;"></i>
+        <div>
+          <strong>Live Java &amp; MySQL Checkout:</strong> Uses saved delivery addresses, live coupon calculation, atomic stock deduction, and PDF invoice generation.
+        </div>
+      </div>
+
+      <div class="cart-layout" id="checkout-main-layout">
+        <form id="checkout-form" class="card-panel" novalidate>
+          <h3 style="margin-bottom:1.25rem;">Recipient &amp; Delivery Address</h3>
+
+          <div class="form-group">
+            <label for="chk-saved-address" class="form-label">Select Saved Address (Optional)</label>
+            <select id="chk-saved-address" class="form-control">
+              <option value="">-- Enter delivery address below --</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="chk-name" class="form-label">Recipient Full Name *</label>
+              <input type="text" id="chk-name" class="form-control" placeholder="e.g., Priya Verma" required />
+              <span class="form-error"></span>
+            </div>
+            <div class="form-group">
+              <label for="chk-phone" class="form-label">Mobile Number (10 digits) *</label>
+              <input type="tel" id="chk-phone" class="form-control" placeholder="e.g., 9512149998" required />
+              <span class="form-error"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="chk-email" class="form-label">Email Address *</label>
+            <input type="email" id="chk-email" class="form-control" placeholder="priya@example.com" required />
+            <span class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="chk-address" class="form-label">Full Street Address / Apartment *</label>
+            <textarea id="chk-address" rows="2" class="form-control" placeholder="Vastral, Ahmedabad, Gujarat, India" required></textarea>
+            <span class="form-error"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="chk-city" class="form-label">City *</label>
+              <input type="text" id="chk-city" class="form-control" placeholder="Ahmedabad" required />
+              <span class="form-error"></span>
+            </div>
+            <div class="form-group">
+              <label for="chk-pincode" class="form-label">PIN Code (6 digits) *</label>
+              <input type="text" id="chk-pincode" class="form-control" placeholder="382418" maxlength="6" required />
+              <span class="form-error"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="chk-date" class="form-label">Delivery Date *</label>
+              <input type="date" id="chk-date" class="form-control" required />
+              <span class="form-error"></span>
+            </div>
+            <div class="form-group">
+              <label for="chk-slot" class="form-label">Preferred Time Slot</label>
+              <select id="chk-slot" class="form-control">
+                <option>Morning (8:00 AM – 11:00 AM)</option>
+                <option>Afternoon (12:00 PM – 4:00 PM)</option>
+                <option>Evening (5:00 PM – 9:00 PM)</option>
+                <option>Midnight Surprise (11:30 PM – 12:15 AM)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="chk-coupon-code" class="form-label">Discount Coupon Code</label>
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+              <input type="text" id="chk-coupon-code" class="form-control" placeholder="Try BLOOM10 or WELCOME50" style="flex:1; min-width:180px;" />
+              <button type="button" id="chk-apply-coupon-btn" class="btn btn-secondary btn-sm">Apply Coupon</button>
+            </div>
+            <div id="chk-coupon-status" class="text-muted" style="font-size:0.82rem; margin-top:0.35rem;"></div>
+          </div>
+
+          <h3 style="margin:1.25rem 0 0.85rem;">Payment Method</h3>
+          <div style="display:flex; flex-direction:column; gap:0.65rem; margin-bottom:1.5rem;">
+            <label class="filter-check" style="padding:0.75rem 1rem; border:1px solid rgba(217,200,234,0.8); border-radius:14px; background:rgba(255,253,251,0.72);">
+              <input type="radio" name="payment-method" value="COD" checked />
+              <span>Cash on Delivery (COD) — Active &amp; Supported</span>
+            </label>
+            <label class="filter-check" style="padding:0.75rem 1rem; border:1px solid rgba(217,200,234,0.8); border-radius:14px; background:rgba(255,253,251,0.72);">
+              <input type="radio" name="payment-method" value="RAZORPAY" />
+              <span>Online Payment (Razorpay) — <em id="rzp-status-note">Checking gateway configuration...</em></span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block">
+            <i data-lucide="check-circle"></i> Place Order
+          </button>
+        </form>
+
+        <aside class="summary-box" id="checkout-order-summary"></aside>
+      </div>
+
+      <div id="checkout-confirmation" class="empty-state hidden">
+        <div class="empty-state-icon" style="background:var(--mint-cream); color:var(--sage-ink);">
+          <i data-lucide="check-circle-2"></i>
+        </div>
+        <h2>Order Confirmed!</h2>
+        <p>
+          Order ID: <strong id="confirmed-order-id" class="text-pink">ORD-0000</strong><br />
+          Invoice No: <strong id="confirmed-invoice-no">INV-0000</strong><br />
+          Payment: <strong id="confirmed-payment-info">COD (PENDING)</strong>
+        </p>
+        <div style="display:flex; justify-content:center; gap:0.85rem; flex-wrap:wrap;">
+          <button type="button" id="download-invoice-pdf-btn" class="btn btn-outline-pink hidden"><i data-lucide="file-down"></i> Download PDF Invoice</button>
+          <a href="orders.html" class="btn btn-primary">Track &amp; View Orders</a>
+          <a href="flowers.html" class="btn btn-secondary">Continue Browsing</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/validation.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('chk-date');
+      if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+        dateInput.value = today;
+      }
+      window.initCheckoutValidation();
+    });
+  </script>
+</body>
+</html>

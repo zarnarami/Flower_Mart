@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Register</span></div>
+      <h1>Join Flower Mart</h1>
+      <p>Create your customer profile to shop flowers, manage addresses, and track orders.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="auth-wrapper">
+        <div class="demo-notice mb-3">
+          <i data-lucide="shield-check" style="flex-shrink:0;"></i>
+          <span>Connected to Flower Mart Java Backend with salted password hashing &amp; MySQL persistence.</span>
+        </div>
+
+        <form id="register-form" class="card-panel" novalidate>
+          <h2 style="font-size:1.65rem; margin-bottom:1.25rem;">Create Account</h2>
+
+          <div class="form-group">
+            <label for="reg-name" class="form-label">Full Name</label>
+            <input type="text" id="reg-name" class="form-control" placeholder="e.g., Aarav Mehta" required />
+            <span class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email" class="form-label">Email Address</label>
+            <input type="email" id="reg-email" class="form-control" placeholder="aarav@example.com" required />
+            <span class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-phone" class="form-label">Mobile Number (10 digits)</label>
+            <input type="tel" id="reg-phone" class="form-control" placeholder="9512149998" required />
+            <span class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password" class="form-label">Password</label>
+            <input type="password" id="reg-password" class="form-control" placeholder="Minimum 6 characters" required />
+            <span class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-confirm-password" class="form-label">Confirm Password</label>
+            <input type="password" id="reg-confirm-password" class="form-control" placeholder="Re-enter password" required />
+            <span class="form-error"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block mt-2">Create Account</button>
+
+          <p class="text-center text-muted mt-3" style="font-size:0.88rem;">
+            Already have an account? <a href="login.html" class="text-pink fw-600">Sign In</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/validation.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initAuthForms();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFDFB"/>
+      <stop offset="100%" stop-color="#FFF5F2"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#3C3033" flood-opacity="0.11"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <!-- Tall Rajnigandha Spikes -->
+    <path d="M265 110 Q280 320 295 540" stroke="#62915E" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M340 140 Q320 335 305 540" stroke="#538150" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <!-- Starry Ivory Tuberose Florets -->
+    <g fill="#FCFAF5" stroke="#EADFE0" stroke-width="1.5">
+      <g transform="translate(268, 125) scale(0.55)">
+        <ellipse rx="16" ry="38"/><ellipse rx="16" ry="38" transform="rotate(60)"/><ellipse rx="16" ry="38" transform="rotate(120)"/>
+        <circle r="9" fill="#E8DFB0"/>
+      </g>
+      <g transform="translate(245, 185) scale(0.7)">
+        <ellipse rx="16" ry="38"/><ellipse rx="16" ry="38" transform="rotate(60)"/><ellipse rx="16" ry="38" transform="rotate(120)"/>
+        <circle r="9" fill="#E8DFB0"/>
+      </g>
+      <g transform="translate(292, 215) scale(0.78)">
+        <ellipse rx="16" ry="38"/><ellipse rx="16" ry="38" transform="rotate(60)"/><ellipse rx="16" ry="38" transform="rotate(120)"/>
+        <circle r="9" fill="#E8DFB0"/>
+      </g>
+      <g transform="translate(252, 275) scale(0.85)">
+        <ellipse rx="16" ry="38"/><ellipse rx="16" ry="38" transform="rotate(60)"/><ellipse rx="16" ry="38" transform="rotate(120)"/>
+        <circle r="9" fill="#E8DFB0"/>
+      </g>
+      <g transform="translate(342, 165) scale(0.65)">
+        <ellipse rx="16" ry="38"/><ellipse rx="16" ry="38" transform="rotate(60)"/><ellipse rx="16" ry="38" transform="rotate(120)"/>
+        <circle r="9" fill="#E8DFB0"/>
+      </g>
+      <g transform="translate(358, 240) scale(0.82)">
+        <ellipse rx="16" ry="38"/><ellipse rx="16" ry="38" transform="rotate(60)"/><ellipse rx="16" ry="38" transform="rotate(120)"/>
+        <circle r="9" fill="#E8DFB0"/>
+      </g>
+      <g transform="translate(318, 305) scale(0.9)">
+        <ellipse rx="16" ry="38"/><ellipse rx="16" ry="38" transform="rotate(60)"/><ellipse rx="16" ry="38" transform="rotate(120)"/>
+        <circle r="9" fill="#E8DFB0"/>
+      </g>
+    </g>
+  </g>
+</svg>

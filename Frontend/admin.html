@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Admin Portal</span></div>
+      <h1>Flower Mart Admin Studio</h1>
+      <p>Authorized management console for flowers, categories, INR pricing, stock, orders, coupons, customers, reviews, inquiries, and sales reports.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container" id="admin-portal-root"></div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const root = document.getElementById('admin-portal-root');
+
+      function renderLoginView() {
+        root.innerHTML = `
+          <div class="auth-wrapper">
+            <div class="demo-notice mb-3">
+              <i data-lucide="lock" style="flex-shrink:0;"></i>
+              <span>Protected Admin Authentication: Customer accounts cannot access management APIs (HTTP 403 enforced by Java backend).</span>
+            </div>
+            <form id="admin-login-form" class="card-panel">
+              <h2 style="font-size:1.65rem; margin-bottom:1rem;">Admin Sign In</h2>
+              <div class="form-group">
+                <label class="form-label" for="adm-email">Admin Email</label>
+                <input type="email" id="adm-email" class="form-control" placeholder="admin@flowermart.in" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adm-password">Admin Password</label>
+                <input type="password" id="adm-password" class="form-control" placeholder="Enter admin password" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block mt-2">Sign In to Admin Studio</button>
+            </form>
+          </div>
+        `;
+        document.getElementById('admin-login-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          try {
+            const res = await window.FlowerMartAPI.request('/api/admin/login', {
+              method: 'POST',
+              body: {
+                email: document.getElementById('adm-email').value.trim(),
+                password: document.getElementById('adm-password').value
+              }
+            });
+            window.FlowerMartAPI.setAdminToken(res.token);
+            window.showToast('Admin authenticated successfully!', 'success');
+            renderAdminConsole();
+          } catch (err) {
+            window.showToast(err.message, 'warning');
+          }
+        });
+        window.refreshIcons();
+      }
+
+      async function renderAdminConsole() {
+        try {
+          await window.FlowerMartAPI.request('/api/admin/status', { useAdmin: true });
+        } catch (err) {
+          window.FlowerMartAPI.setAdminToken('');
+          renderLoginView();
+          return;
+        }
+
+        const [dashRes, catRes, flwRes, ordRes, custRes, cpnRes, revRes, msgRes, rptRes] = await Promise.all([
+          window.FlowerMartAPI.request('/api/admin/dashboard?lowStockThreshold=45', { useAdmin: true }),
+          window.FlowerMartAPI.request('/api/categories', { useAdmin: true }),
+          window.FlowerMartAPI.request('/api/flowers', { useAdmin: true }),
+          window.FlowerMartAPI.request('/api/orders', { useAdmin: true }),
+          window.FlowerMartAPI.request('/api/admin/customers', { useAdmin: true }),
+          window.FlowerMartAPI.request('/api/coupons', { useAdmin: true }),
+          window.FlowerMartAPI.request('/api/reviews', { useAdmin: true }),
+          window.FlowerMartAPI.request('/api/contact', { useAdmin: true }),
+          window.FlowerMartAPI.request('/api/reports/sales?type=all', { useAdmin: true })
+        ]);
+
+        const d = dashRes.dashboard;
+        const cats = catRes.categories || [];
+        const flowers = flwRes.flowers || [];
+        const orders = ordRes.orders || [];
+        const customers = custRes.customers || [];
+        const coupons = cpnRes.coupons || [];
+        const reviews = revRes.reviews || [];
+        const messages = msgRes.messages || [];
+
+        root.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+            <div>
+              <span class="badge badge-pink">Admin Authenticated</span>
+              <span class="badge ${d.database.connected ? 'badge-sage' : 'badge-luxury'}">
+                MySQL JDBC: ${d.database.connected ? 'Connected (' + d.database.tablesCount + ' tables)' : 'In-Memory Mode (Check System/config/db.properties)'}
+              </span>
+            </div>
+            <button type="button" id="admin-logout-btn" class="btn btn-outline-pink btn-sm"><i data-lucide="log-out"></i> Admin Logout</button>
+          </div>
+
+          <div class="grid-3 mb-4">
+            <div class="card-panel text-center"><strong style="font-size:1.7rem; color:var(--rose-accent);">${d.totalFlowers}</strong><p class="text-muted">Total Flowers</p></div>
+            <div class="card-panel text-center"><strong style="font-size:1.7rem; color:var(--lilac-accent);">${d.totalCategories}</strong><p class="text-muted">Categories</p></div>
+            <div class="card-panel text-center"><strong style="font-size:1.7rem; color:var(--sage-ink);">${d.totalCustomers}</strong><p class="text-muted">Customers</p></div>
+            <div class="card-panel text-center"><strong style="font-size:1.7rem;">${d.totalOrders}</strong><p class="text-muted">Total Orders</p></div>
+            <div class="card-panel text-center"><strong style="font-size:1.7rem; color:var(--rose-accent-hover);">${d.formattedTotalSales}</strong><p class="text-muted">Net Sales (INR)</p></div>
+            <div class="card-panel text-center"><strong style="font-size:1.7rem;">${d.lowStockCount}</strong><p class="text-muted">Low-Stock Items (&le;${d.lowStockThreshold})</p></div>
+          </div>
+
+          <div class="grid-2 mb-4">
+            <!-- Category Management -->
+            <div class="card-panel">
+              <h3 style="margin-bottom:0.85rem;">Manage Categories (${cats.length})</h3>
+              <form id="adm-add-cat-form" style="display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap;">
+                <input type="text" id="adm-cat-name" class="form-control" placeholder="New Category Name" style="flex:1;" required />
+                <input type="text" id="adm-cat-desc" class="form-control" placeholder="Description" style="flex:1;" />
+                <button type="submit" class="btn btn-primary btn-sm">Add Category</button>
+              </form>
+              <div style="max-height:220px; overflow-y:auto;">
+                ${cats.map(c => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.45rem 0; border-bottom:1px dashed var(--border-color); font-size:0.86rem;">
+                    <span><strong>${c.name}</strong> (${c.flowerCount} flowers)</span>
+                    <button type="button" class="btn btn-outline-pink btn-sm" data-del-cat="${c.categoryId}">Delete</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Add Flower -->
+            <div class="card-panel">
+              <h3 style="margin-bottom:0.85rem;">Add New Flower</h3>
+              <form id="adm-add-flower-form">
+                <div class="form-row">
+                  <div class="form-group"><input type="text" id="adm-flw-name" class="form-control" placeholder="Flower Name" required /></div>
+                  <div class="form-group">
+                    <select id="adm-flw-cat" class="form-control">
+                      ${cats.map(c => `<option value="${c.categoryId}">${c.name}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><input type="number" id="adm-flw-price" class="form-control" placeholder="Price (INR)" min="1" required /></div>
+                  <div class="form-group"><input type="number" id="adm-flw-stock" class="form-control" placeholder="Initial Stock" min="0" value="25" required /></div>
+                </div>
+                <div class="form-group"><input type="text" id="adm-flw-img" class="form-control" value="assets/flowers/red-rose.jpg" placeholder="Image Path" required /></div>
+                <div class="form-group"><input type="text" id="adm-flw-desc" class="form-control" placeholder="Short description..." required /></div>
+                <button type="submit" class="btn btn-primary btn-sm">Add Flower</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Flower Inventory, Price & Stock Table -->
+          <div class="card-panel mb-4">
+            <h3 style="margin-bottom:1rem;">Flowers, INR Pricing &amp; Stock (${flowers.length})</h3>
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
+                <thead>
+                  <tr style="text-align:left; border-bottom:1px solid rgba(217,200,234,0.7);">
+                    <th style="padding:0.5rem;">Flower</th>
+                    <th style="padding:0.5rem;">Category</th>
+                    <th style="padding:0.5rem;">Price (₹)</th>
+                    <th style="padding:0.5rem;">Stock</th>
+                    <th style="padding:0.5rem;">Status</th>
+                    <th style="padding:0.5rem;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${flowers.map(f => `
+                    <tr style="border-bottom:1px dashed rgba(217,200,234,0.45);">
+                      <td style="padding:0.5rem;"><strong>${f.name}</strong><div class="text-muted" style="font-size:0.75rem;">${f.flowerId}</div></td>
+                      <td style="padding:0.5rem;">${f.categoryName}</td>
+                      <td style="padding:0.5rem;">
+                        <input type="number" min="1" value="${f.price}" data-price-input="${f.flowerId}" class="form-control" style="width:85px; padding:0.3rem 0.5rem; display:inline-block;" />
+                        <button type="button" class="btn btn-secondary btn-sm" data-save-price="${f.flowerId}">Set ?</button>
+                      </td>
+                      <td style="padding:0.5rem;">
+                        <input type="number" min="0" value="${f.stockQuantity}" data-stock-input="${f.flowerId}" class="form-control" style="width:85px; padding:0.3rem 0.5rem; display:inline-block;" />
+                        <button type="button" class="btn btn-secondary btn-sm" data-save-stock="${f.flowerId}">Set Qty</button>
+                      </td>
+                      <td style="padding:0.5rem;"><span class="badge ${f.stockQuantity > 0 ? 'badge-sage' : 'badge-luxury'}">${f.stockStatus}</span></td>
+                      <td style="padding:0.5rem;"><button type="button" class="btn btn-outline-pink btn-sm" data-del-flw="${f.flowerId}">Delete</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-4">
+            <!-- Orders & Payments -->
+            <div class="card-panel">
+              <h3 style="margin-bottom:0.85rem;">Orders &amp; Payments (${orders.length})</h3>
+              <div style="max-height:300px; overflow-y:auto;">
+                ${orders.length === 0 ? '<p class="text-muted">No orders placed yet.</p>' : [...orders].reverse().map(o => `
+                  <div style="padding:0.65rem 0; border-bottom:1px dashed var(--border-color); font-size:0.84rem;">
+                    <div><strong>${o.orderId}</strong> &bull; ${o.customerName} &bull; <strong>${o.formattedTotal}</strong></div>
+                    <div class="text-muted">Status: ${o.status} | Payment: ${o.paymentMethod} (${o.paymentStatus})</div>
+                    <div style="font-size:0.78rem; color:var(--ink-secondary); margin-top:0.2rem;">
+                      ${(o.items || []).map(i => `${i.flowerName} x${i.quantity}`).join(', ')}
+                    </div>
+                    ${o.bouquetDetails ? `<div style="font-size:0.76rem; color:var(--rose-accent-hover); margin-top:0.2rem;"><strong>Bouquet:</strong> ${o.bouquetDetails} (Add-ons: ${o.formattedBouquetAddons})</div>` : ''}
+                    <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.35rem;">
+                      ${o.status !== 'CANCELLED' && o.status !== 'DELIVERED' ? `<button type="button" class="btn btn-secondary btn-sm" data-ord-status="${o.orderId}" data-next="DELIVERED">Mark Delivered</button>` : ''}
+                      ${o.paymentStatus === 'PENDING' ? `<button type="button" class="btn btn-primary btn-sm" data-pay-paid="${o.orderId}">Mark Paid</button>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Coupons & Sales Report -->
+            <div class="card-panel">
+              <h3 style="margin-bottom:0.85rem;">Coupons &amp; Sales Report</h3>
+              <p class="mb-2" style="font-size:0.88rem;">
+                <strong>Active Orders:</strong> ${rptRes.activeOrders} &bull;
+                <strong>Cancelled:</strong> ${rptRes.cancelledOrders} &bull;
+                <strong>Revenue:</strong> ${rptRes.formattedRevenue}
+              </p>
+              <form id="adm-add-coupon-form" style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+                <input type="text" id="adm-cpn-code" class="form-control" placeholder="CODE" style="width:100px;" required />
+                <select id="adm-cpn-type" class="form-control" style="width:110px;"><option value="PERCENT">PERCENT</option><option value="FLAT">FLAT</option></select>
+                <input type="number" id="adm-cpn-val" class="form-control" placeholder="Val" style="width:75px;" min="1" required />
+                <input type="date" id="adm-cpn-exp" class="form-control" style="width:140px;" required />
+                <button type="submit" class="btn btn-primary btn-sm">Add Coupon</button>
+              </form>
+              <div style="max-height:170px; overflow-y:auto;">
+                ${coupons.map(c => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding:0.4rem 0; border-bottom:1px dashed var(--border-color); font-size:0.83rem;">
+                    <span><strong>${c.code}</strong> (${c.discountType} ${c.discountValue}, exp ${c.expiryDate})</span>
+                    <button type="button" class="btn btn-outline-pink btn-sm" data-del-cpn="${c.code}">Delete</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <!-- Customers -->
+            <div class="card-panel">
+              <h3 style="margin-bottom:0.75rem;">Customers (${customers.length})</h3>
+              <div style="max-height:220px; overflow-y:auto; font-size:0.84rem;">
+                ${customers.length === 0 ? '<p class="text-muted">No registered customers yet.</p>' : customers.map(u => `
+                  <div style="padding:0.45rem 0; border-bottom:1px dashed var(--border-color);">
+                    <strong>${u.name}</strong><div class="text-muted">${u.email} &bull; ${u.phone}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Reviews -->
+            <div class="card-panel">
+              <h3 style="margin-bottom:0.75rem;">Customer Reviews (${reviews.length})</h3>
+              <div style="max-height:220px; overflow-y:auto; font-size:0.84rem;">
+                ${reviews.length === 0 ? '<p class="text-muted">No reviews submitted yet.</p>' : reviews.map(r => `
+                  <div style="padding:0.45rem 0; border-bottom:1px dashed var(--border-color); display:flex; justify-content:space-between; gap:0.5rem;">
+                    <div><strong>${r.flowerName}</strong> (${r.rating}★): ${r.comment}</div>
+                    <button type="button" class="btn btn-outline-pink btn-sm" data-del-rev="${r.reviewId}">Del</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Contact Inquiries -->
+            <div class="card-panel">
+              <h3 style="margin-bottom:0.75rem;">Contact Messages (${messages.length})</h3>
+              <div style="max-height:220px; overflow-y:auto; font-size:0.84rem;">
+                ${messages.length === 0 ? '<p class="text-muted">No contact messages yet.</p>' : messages.map(m => `
+                  <div style="padding:0.45rem 0; border-bottom:1px dashed var(--border-color);">
+                    <div><strong>${m.name}</strong> (${m.status}) — ${m.subject}</div>
+                    <div class="text-muted">${m.message}</div>
+                    ${m.status !== 'RESOLVED' ? `<button type="button" class="btn btn-secondary btn-sm mt-1" data-resolve-msg="${m.messageId}">Mark Resolved</button>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Password Security Reset -->
+          <div class="card-panel mt-4">
+            <h3 style="margin-bottom:0.75rem;">Security: Rotate Admin Password (PBKDF2-HMAC-SHA256)</h3>
+            <p class="text-muted" style="font-size:0.84rem; margin-bottom:0.85rem;">Change the default Admin password cleanly; updates memory, private <code>System/config/admin.properties</code>, and MySQL <code>admins</code>.</p>
+            <form id="adm-change-pass-form" style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
+              <input type="password" id="adm-cur-pass" class="form-control" placeholder="Current password" style="max-width:220px;" required />
+              <input type="password" id="adm-new-pass" class="form-control" placeholder="New password (min 8 chars)" style="max-width:240px;" required />
+              <button type="submit" class="btn btn-primary btn-sm">Update Admin Password</button>
+            </form>
+          </div>
+        `;
+
+        document.getElementById('adm-change-pass-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          try {
+            const res = await window.FlowerMartAPI.request('/api/admin/change-password', {
+              method: 'POST',
+              useAdmin: true,
+              body: {
+                currentPassword: document.getElementById('adm-cur-pass').value,
+                newPassword: document.getElementById('adm-new-pass').value
+              }
+            });
+            window.showToast(res.message || 'Admin password updated securely!', 'success');
+            document.getElementById('adm-change-pass-form').reset();
+          } catch (err) {
+            window.showToast(err.message, 'warning');
+          }
+        });
+
+        document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+          await window.FlowerMartAPI.request('/api/admin/logout', { method: 'POST', useAdmin: true }).catch(() => {});
+          window.FlowerMartAPI.setAdminToken('');
+          renderLoginView();
+        });
+
+        document.getElementById('adm-add-cat-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          try {
+            await window.FlowerMartAPI.request('/api/categories', {
+              method: 'POST', useAdmin: true,
+              body: { name: document.getElementById('adm-cat-name').value.trim(), description: document.getElementById('adm-cat-desc').value.trim() }
+            });
+            window.showToast('Category added!', 'success');
+            renderAdminConsole();
+          } catch (err) { window.showToast(err.message, 'warning'); }
+        });
+
+        document.getElementById('adm-add-flower-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          try {
+            await window.FlowerMartAPI.request('/api/flowers', {
+              method: 'POST', useAdmin: true,
+              body: {
+                name: document.getElementById('adm-flw-name').value.trim(),
+                categoryId: document.getElementById('adm-flw-cat').value,
+                price: Number(document.getElementById('adm-flw-price').value),
+                stockQuantity: Number(document.getElementById('adm-flw-stock').value),
+                imagePath: document.getElementById('adm-flw-img').value.trim(),
+                description: document.getElementById('adm-flw-desc').value.trim()
+              }
+            });
+            window.showToast('Flower added!', 'success');
+            renderAdminConsole();
+          } catch (err) { window.showToast(err.message, 'warning'); }
+        });
+
+        document.getElementById('adm-add-coupon-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          try {
+            await window.FlowerMartAPI.request('/api/coupons', {
+              method: 'POST', useAdmin: true,
+              body: {
+                code: document.getElementById('adm-cpn-code').value.trim(),
+                discountType: document.getElementById('adm-cpn-type').value,
+                discountValue: Number(document.getElementById('adm-cpn-val').value),
+                minOrderAmount: 0,
+                expiryDate: document.getElementById('adm-cpn-exp').value
+              }
+            });
+            window.showToast('Coupon created!', 'success');
+            renderAdminConsole();
+          } catch (err) { window.showToast(err.message, 'warning'); }
+        });
+
+        root.querySelectorAll('[data-save-price]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-save-price');
+            const val = Number(root.querySelector(`[data-price-input="${id}"]`).value);
+            try {
+              await window.FlowerMartAPI.request('/api/flowers/prices', { method: 'PUT', useAdmin: true, body: { flowerId: id, price: val } });
+              window.showToast('Price updated!', 'success');
+              renderAdminConsole();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        root.querySelectorAll('[data-save-stock]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-save-stock');
+            const val = Number(root.querySelector(`[data-stock-input="${id}"]`).value);
+            try {
+              await window.FlowerMartAPI.request('/api/flowers/stock', { method: 'PUT', useAdmin: true, body: { flowerId: id, quantity: val } });
+              window.showToast('Stock updated!', 'success');
+              renderAdminConsole();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        root.querySelectorAll('[data-del-flw]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await window.FlowerMartAPI.request(`/api/flowers?id=${encodeURIComponent(btn.getAttribute('data-del-flw'))}`, { method: 'DELETE', useAdmin: true });
+              window.showToast('Flower deleted.', 'info');
+              renderAdminConsole();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        root.querySelectorAll('[data-del-cat]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await window.FlowerMartAPI.request(`/api/categories?id=${encodeURIComponent(btn.getAttribute('data-del-cat'))}`, { method: 'DELETE', useAdmin: true });
+              window.showToast('Category deleted.', 'info');
+              renderAdminConsole();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        root.querySelectorAll('[data-ord-status]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await window.FlowerMartAPI.request('/api/orders/track', {
+                method: 'PUT', useAdmin: true,
+                body: { orderId: btn.getAttribute('data-ord-status'), status: btn.getAttribute('data-next') }
+              });
+              window.showToast('Order status updated!', 'success');
+              renderAdminConsole();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        root.querySelectorAll('[data-pay-paid]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await window.FlowerMartAPI.request('/api/payments', {
+                method: 'PUT', useAdmin: true,
+                body: { orderId: btn.getAttribute('data-pay-paid'), paymentStatus: 'PAID', note: 'Collected by delivery team' }
+              });
+              window.showToast('Payment marked as PAID!', 'success');
+              renderAdminConsole();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        root.querySelectorAll('[data-del-cpn]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await window.FlowerMartAPI.request(`/api/coupons?code=${encodeURIComponent(btn.getAttribute('data-del-cpn'))}`, { method: 'DELETE', useAdmin: true });
+              renderAdminConsole();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        root.querySelectorAll('[data-del-rev]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await window.FlowerMartAPI.request(`/api/reviews?reviewId=${encodeURIComponent(btn.getAttribute('data-del-rev'))}`, { method: 'DELETE', useAdmin: true });
+              renderAdminConsole();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        root.querySelectorAll('[data-resolve-msg]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await window.FlowerMartAPI.request('/api/contact', {
+                method: 'PUT', useAdmin: true,
+                body: { messageId: btn.getAttribute('data-resolve-msg'), status: 'RESOLVED' }
+              });
+              renderAdminConsole();
+            } catch (err) { window.showToast(err.message, 'warning'); }
+          });
+        });
+
+        window.refreshIcons();
+      }
+
+      if (window.FlowerMartAPI.getAdminToken()) {
+        renderAdminConsole();
+      } else {
+        renderLoginView();
+      }
+    });
+  </script>
+</body>
+</html>

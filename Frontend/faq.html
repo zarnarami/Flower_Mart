@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>FAQ</span></div>
+      <h1>Frequently Asked Questions</h1>
+      <p>Everything you need to know about ordering fresh flowers, custom bouquets, and gentle floral care.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="faq-list" id="faq-accordion">
+        <div class="faq-item open">
+          <button type="button" class="faq-question">
+            <span>How does the Build Your Own Bouquet pricing work?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            Your custom bouquet price updates dynamically based on each flower stem you select, individual stem quantities, bouquet size (Small, Medium, Large, Premium), wrapping style, ribbon color, and optional greeting card.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>Can I buy individual flowers like Lotus, Marigold (Genda), or Jasmine (Mogra)?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            Yes! Visit our Flowers page or homepage catalog to order individual flowers across all 10 fresh varieties including Red Rose, Lotus, Marigold, Yellow Rose, Gerbera, Mogra, Hibiscus, Jasmine, Sunflower, and Kaner.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>When do I qualify for complimentary delivery?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            Orders of ₹999 or above automatically receive Complimentary Express Delivery in the shopping cart and checkout summary. Orders below ₹999 carry a standard ₹79 delivery fee.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>Is my cart and wishlist saved if I refresh the browser?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            Yes. In this frontend phase, your cart items, wishlist selections, custom bouquet draft, and demo session are saved in your browser's localStorage.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>Are payments and user accounts live right now?</span>
+            <i data-lucide="chevron-down" class="faq-chevron"></i>
+          </button>
+          <div class="faq-answer">
+            Currently Flower Mart is a frontend-only interactive showcase. Authentication, real online payments, and MySQL order storage remain untouched for backend integration.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          item.classList.toggle('open');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

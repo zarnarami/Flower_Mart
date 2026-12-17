@@ -1,0 +1,6 @@
+# Copy to System/config/server.properties for local or production deployment.
+# Environment variables FLOWERMART_PORT, FLOWERMART_ENV, and FLOWERMART_ALLOWED_ORIGIN override these values.
+
+environment=development
+server.port=8081
+cors.allowedOrigin=*

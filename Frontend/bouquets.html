@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signature Bouquets — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Bouquets</span></div>
+      <h1>Dreamy Bouquet Collection</h1>
+      <p>Florist-composed arrangements styled for birthdays, weddings, festivals, and serene gifting.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="shop-toolbar" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+          <h3 style="font-size:1.15rem;">Filter by Occasion</h3>
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <select id="bouquet-sort-select" class="form-control" style="width:auto; padding:0.45rem 0.9rem;" aria-label="Sort bouquets">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+            <a href="customize.html" class="btn btn-primary btn-sm"><i data-lucide="wand-2"></i> Build Your Own</a>
+          </div>
+        </div>
+        <div class="filter-pills" id="occasion-filter-pills"></div>
+      </div>
+
+      <div class="grid-3" id="bouquets-grid"></div>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/filters.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initBouquetsPage();
+    });
+  </script>
+</body>
+</html>

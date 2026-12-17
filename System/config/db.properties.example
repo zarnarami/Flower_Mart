@@ -1,0 +1,10 @@
+# Copy this file to System/config/db.properties and set your local MySQL password.
+# Environment variables FLOWERMART_DB_URL, FLOWERMART_DB_USER, and FLOWERMART_DB_PASSWORD override these values.
+
+db.host=localhost
+db.port=3306
+db.name=flower_mart_db
+db.url=jdbc:mysql://localhost:3306/flower_mart_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+db.serverUrl=jdbc:mysql://localhost:3306/?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+db.user=root
+db.password=YOUR_MYSQL_PASSWORD_HERE

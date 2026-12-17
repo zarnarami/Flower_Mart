@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Wishlist — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Wishlist</span></div>
+      <h1>Your Saved Blooms</h1>
+      <p>Keep your favorite flowers and bouquets floating softly in one place.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container" id="wishlist-page-root"></div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const root = document.getElementById('wishlist-page-root');
+
+      function renderWishlist() {
+        const items = window.WishlistStore.getItems();
+        if (items.length === 0) {
+          root.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon"><i data-lucide="heart"></i></div>
+              <h3>Your Wishlist is Empty</h3>
+              <p>Tap the heart icon on any flower or bouquet to save it for later.</p>
+              <a href="flowers.html" class="btn btn-primary">Explore Flowers</a>
+            </div>
+          `;
+        } else {
+          root.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+              <h3>Saved Blooms (${items.length})</h3>
+              <a href="flowers.html" class="btn btn-secondary btn-sm">Explore More</a>
+            </div>
+            <div class="grid-4">
+              ${items.map(window.renderProductCard).join('')}
+            </div>
+          `;
+        }
+        window.refreshIcons();
+      }
+
+      root.addEventListener('click', e => {
+        if (e.target.closest('[data-wishlist-btn]')) {
+          setTimeout(renderWishlist, 60);
+        }
+      });
+
+      renderWishlist();
+      window.addEventListener('flowermart:wishlist-updated', renderWishlist);
+      window.addEventListener('flowermart:catalog-updated', renderWishlist);
+    });
+  </script>
+</body>
+</html>

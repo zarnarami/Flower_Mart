@@ -1,0 +1,14 @@
+# Copy this file to System/config/email.properties and set private SMTP credentials.
+# Environment variables FLOWERMART_SMTP_HOST, FLOWERMART_SMTP_PORT, FLOWERMART_SMTP_USER,
+# and FLOWERMART_SMTP_PASSWORD override these values.
+
+email.enabled=true
+email.mode=SMTP_OR_LOG
+email.sender=noreply@flowermart.in
+email.senderName=Flower Mart India
+smtp.host=smtp.example.com
+smtp.port=465
+smtp.ssl=true
+smtp.username=YOUR_SMTP_USERNAME
+smtp.password=YOUR_SMTP_PASSWORD
+log.file=System/logs/notifications.log

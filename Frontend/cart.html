@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Cart — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Shopping Cart</span></div>
+      <h1>Your Floral Basket</h1>
+      <p>Review selected blooms, refine stem quantities, or proceed to checkout.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container" id="cart-page-root"></div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const root = document.getElementById('cart-page-root');
+
+      function renderCart() {
+        const items = window.CartStore.getItems();
+        if (items.length === 0) {
+          root.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon"><i data-lucide="shopping-bag"></i></div>
+              <h3>Your Floral Basket is Empty</h3>
+              <p>Explore pastel roses, sacred lotus blooms, or craft your own bespoke bouquet.</p>
+              <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+                <a href="flowers.html" class="btn btn-primary">Explore Flowers</a>
+                <a href="customize.html" class="btn btn-secondary">Build Your Bouquet</a>
+              </div>
+            </div>
+          `;
+          window.refreshIcons();
+          return;
+        }
+
+        const subtotal = window.CartStore.getSubtotal();
+        const delivery = window.CartStore.getDeliveryFee(subtotal);
+        const total = subtotal + delivery;
+
+        root.innerHTML = `
+          <div class="cart-layout">
+            <div>
+              ${items.map(item => `
+                <article class="cart-item-card">
+                  <img src="${item.image}" alt="${item.name}" class="cart-item-img" />
+                  <div>
+                    <h3 style="font-size:1.15rem;">${item.name}</h3>
+                    <div class="text-muted" style="font-size:0.83rem; margin-top:0.2rem;">
+                      ${item.selectedColor ? `Option: ${item.selectedColor}` : ''}
+                      ${item.unit ? ` &bull; ${item.unit}` : ''}
+                    </div>
+                    ${item.customDetails ? `
+                      <div style="margin-top:0.5rem; font-size:0.78rem; background:linear-gradient(135deg, rgba(248,221,229,0.35), rgba(220,239,250,0.35)); padding:0.55rem 0.75rem; border-radius:12px; border:var(--glass-border);">
+                        <div><strong>Stems:</strong> ${item.customDetails.flowers}</div>
+                        <div><strong>Style:</strong> ${item.customDetails.size}, ${item.customDetails.wrapping}, ${item.customDetails.ribbon} Ribbon</div>
+                        <div><strong>Card:</strong> ${item.customDetails.greetingCard}${item.customDetails.message ? ' — "' + item.customDetails.message + '"' : ''}</div>
+                      </div>
+                    ` : ''}
+                    <div style="margin-top:0.5rem; font-weight:600; color:var(--rose-accent-hover);">
+                      ${window.formatINR(item.price)} &times; ${item.quantity} = ${window.formatINR(item.price * item.quantity)}
+                    </div>
+                  </div>
+                  <div class="cart-item-actions" style="display:flex; flex-direction:column; align-items:flex-end; gap:0.65rem;">
+                    <div class="qty-control">
+                      <button type="button" class="qty-btn" data-cart-dec="${item.cartItemId}" aria-label="Decrease">&minus;</button>
+                      <span class="qty-value">${item.quantity}</span>
+                      <button type="button" class="qty-btn" data-cart-inc="${item.cartItemId}" aria-label="Increase">+</button>
+                    </div>
+                    <strong>${window.formatINR(item.price * item.quantity)}</strong>
+                    <button type="button" class="text-muted" style="font-size:0.8rem; display:inline-flex; align-items:center; gap:0.25rem;" data-cart-remove="${item.cartItemId}">
+                      <i data-lucide="trash-2" style="width:14px;height:14px;"></i> Remove
+                    </button>
+                  </div>
+                </article>
+              `).join('')}
+
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; flex-wrap:wrap; gap:1rem;">
+                <a href="flowers.html" class="btn btn-secondary btn-sm"><i data-lucide="arrow-left"></i> Continue Browsing</a>
+                <button type="button" id="clear-cart-btn" class="btn btn-outline-pink btn-sm">Clear Entire Cart</button>
+              </div>
+            </div>
+
+            <aside class="summary-box">
+              <h3 style="margin-bottom:1rem;">Price Details</h3>
+              <div class="summary-line"><span>Total Items</span><strong>${window.CartStore.getTotalCount()}</strong></div>
+              <div class="summary-line"><span>Subtotal</span><strong>${window.formatINR(subtotal)}</strong></div>
+              <div class="summary-line">
+                <span>Delivery Charges</span>
+                <strong>${delivery === 0 ? '<span class="text-green">FREE</span>' : window.formatINR(delivery)}</strong>
+              </div>
+              ${delivery > 0 ? `<p class="text-muted" style="font-size:0.78rem; margin-top:0.5rem;">Add ${window.formatINR(999 - subtotal)} more for Complimentary Delivery.</p>` : ''}
+              <div class="summary-total">
+                <span>Order Total</span>
+                <span class="text-pink">${window.formatINR(total)}</span>
+              </div>
+              <a href="checkout.html" class="btn btn-primary btn-block mt-3">
+                Proceed to Checkout <i data-lucide="arrow-right"></i>
+              </a>
+              <div class="demo-notice mt-3">
+                <i data-lucide="shield-check" style="flex-shrink:0;"></i>
+                <span>Synced with Flower Mart Java Backend &amp; MySQL when signed in.</span>
+              </div>
+            </aside>
+          </div>
+        `;
+        window.refreshIcons();
+      }
+
+      root.addEventListener('click', e => {
+        const dec = e.target.closest('[data-cart-dec]');
+        if (dec) {
+          const id = dec.getAttribute('data-cart-dec');
+          const item = window.CartStore.getItems().find(i => i.cartItemId === id);
+          if (item) {
+            window.CartStore.updateQuantity(id, item.quantity - 1);
+            renderCart();
+          }
+          return;
+        }
+        const inc = e.target.closest('[data-cart-inc]');
+        if (inc) {
+          const id = inc.getAttribute('data-cart-inc');
+          const item = window.CartStore.getItems().find(i => i.cartItemId === id);
+          if (item) {
+            window.CartStore.updateQuantity(id, item.quantity + 1);
+            renderCart();
+          }
+          return;
+        }
+        const rem = e.target.closest('[data-cart-remove]');
+        if (rem) {
+          window.CartStore.removeItem(rem.getAttribute('data-cart-remove'));
+          renderCart();
+          return;
+        }
+        if (e.target.closest('#clear-cart-btn')) {
+          window.CartStore.clearCart();
+          renderCart();
+        }
+      });
+
+      renderCart();
+      window.addEventListener('flowermart:cart-updated', renderCart);
+    });
+  </script>
+</body>
+</html>

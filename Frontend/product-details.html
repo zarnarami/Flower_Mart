@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Floral Details — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a> <span>/</span>
+        <a href="flowers.html">Flowers</a> <span>/</span>
+        <span id="detail-breadcrumb-name">Floral Details</span>
+      </div>
+      <h1 id="detail-banner-title">Botanical Artwork</h1>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div id="product-detail-container"></div>
+
+      <section class="mt-4 card-panel" style="margin-top:3rem;" id="product-reviews-section">
+        <div class="section-header-row" style="margin-bottom:1.25rem;">
+          <div>
+            <span class="section-eyebrow">Customer Voices</span>
+            <h2>Flower Reviews &amp; Ratings</h2>
+          </div>
+          <div id="reviews-summary-badge" class="badge badge-pink">Loading reviews...</div>
+        </div>
+        <div id="flower-reviews-list" class="mb-3"></div>
+        <form id="flower-review-form" style="border-top:1px solid rgba(217,200,234,0.45); padding-top:1rem;">
+          <h4 style="margin-bottom:0.75rem;">Write a Review</h4>
+          <div class="form-row">
+            <div class="form-group" style="max-width:200px;">
+              <label for="rev-rating" class="form-label">Star Rating</label>
+              <select id="rev-rating" class="form-control">
+                <option value="5">5 Stars — Exceptional</option>
+                <option value="4">4 Stars — Very Fresh</option>
+                <option value="3">3 Stars — Good</option>
+                <option value="2">2 Stars — Fair</option>
+                <option value="1">1 Star — Needs Care</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label for="rev-comment" class="form-label">Your Feedback</label>
+              <input type="text" id="rev-comment" class="form-control" placeholder="Share freshness, fragrance, or delivery experience..." required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Submit Review</button>
+        </form>
+      </section>
+
+      <section class="mt-4" style="margin-top:4.5rem;">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow">Pastel Pairings</span>
+            <h2>You May Also Love</h2>
+          </div>
+          <a href="flowers.html" class="btn btn-secondary btn-sm">View All Flowers</a>
+        </div>
+        <div class="grid-4" id="related-products-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || 'flw-red-rose';
+      const item = window.findCatalogItemById(id) || window.FLOWER_MART_DATA.flowers[0];
+
+      document.title = `${item.name} — Flower Mart | A Dream in Bloom`;
+      document.getElementById('detail-breadcrumb-name').textContent = item.name;
+      document.getElementById('detail-banner-title').textContent = item.name;
+
+      let selectedColor = item.colors && item.colors[0] ? item.colors[0].name : '';
+      let qty = 1;
+      const isWishlisted = window.WishlistStore.has(item.id);
+      const discountPct =
+        item.oldPrice && item.oldPrice > item.price
+          ? Math.round(((item.oldPrice - item.price) / item.oldPrice) * 100)
+          : 0;
+
+      const container = document.getElementById('product-detail-container');
+      container.innerHTML = `
+        <div class="product-detail-grid">
+          <div class="detail-gallery">
+            <img src="${item.image}" alt="${item.name}" class="detail-main-img" />
+          </div>
+
+          <div class="detail-info-panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:0.85rem; flex-wrap:wrap;">
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <span class="badge badge-pink">${item.type === 'bouquet' ? item.occasion : item.category}</span>
+                ${discountPct > 0 ? `<span class="badge badge-discount">${discountPct}% OFF</span>` : ''}
+              </div>
+              <span class="badge badge-sage">${item.stockStatus}</span>
+            </div>
+
+            <h2 style="font-size:2.15rem; margin-bottom:0.3rem;">${item.name}</h2>
+            ${item.hindiName ? `<p class="font-editorial" style="font-style:italic; color:var(--rose-accent-hover); font-size:1.15rem; margin-bottom:0.8rem;">Regional / Botanical Name: ${item.hindiName} &bull; SKU: ${item.sku}</p>` : ''}
+
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1.15rem; font-size:0.9rem;">
+              <span class="product-rating">
+                <i data-lucide="star" style="width:16px;height:16px;fill:currentColor;"></i> <strong>${item.rating}</strong>
+              </span>
+              <span class="text-muted">(${item.reviewsCount} reviews)</span>
+            </div>
+
+            <div style="margin-bottom:1.25rem;">
+              <span style="font-family:var(--font-heading); font-size:2.15rem; font-weight:700; color:var(--ink-primary);">${window.formatINR(item.price)}</span>
+              ${item.oldPrice ? `<span class="price-old" style="font-size:1.1rem;">${window.formatINR(item.oldPrice)}</span>` : ''}
+              <span class="text-muted" style="font-size:0.9rem; margin-left:0.45rem;">(${item.unit || 'complete bouquet'})</span>
+            </div>
+
+            <p style="margin-bottom:1.35rem; line-height:1.8;">${item.description}</p>
+
+            ${item.combination ? `
+              <div style="background:linear-gradient(135deg, rgba(248,221,229,0.4), rgba(220,239,250,0.4)); padding:0.95rem 1.1rem; border-radius:14px; border:var(--glass-border); margin-bottom:1.35rem;">
+                <strong style="font-size:0.86rem; color:var(--ink-primary);">Bouquet Stem Composition:</strong>
+                <div style="font-size:0.88rem; margin-top:0.25rem; color:var(--ink-secondary);">${item.combination}</div>
+              </div>
+            ` : ''}
+
+            ${(item.colors && item.colors.length) ? `
+              <div style="margin-bottom:1.45rem;">
+                <strong style="display:block; font-size:0.88rem; margin-bottom:0.55rem; color:var(--ink-primary);">Available Shade: <span id="detail-color-text" class="text-pink">${selectedColor}</span></strong>
+                <div class="ribbon-swatch-list" id="detail-color-swatches">
+                  ${item.colors.map((c, idx) => `
+                    <button type="button" class="ribbon-chip ${idx === 0 ? 'selected' : ''}" data-detail-color="${c.name}">
+                      <span class="ribbon-dot" style="background:${c.hex};"></span>
+                      <span>${c.name}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem;">
+              <div class="qty-control" style="padding:0.2rem;">
+                <button type="button" class="qty-btn" id="detail-qty-dec" aria-label="Decrease quantity">&minus;</button>
+                <span class="qty-value" id="detail-qty-val">1</span>
+                <button type="button" class="qty-btn" id="detail-qty-inc" aria-label="Increase quantity">+</button>
+              </div>
+
+              <button type="button" id="detail-add-cart" class="btn btn-primary" style="flex:1;">
+                <i data-lucide="shopping-bag"></i> Add to Cart
+              </button>
+
+              <button type="button" id="detail-wishlist-btn" class="btn btn-secondary ${isWishlisted ? 'active' : ''}" data-wishlist-btn="${item.id}">
+                <i data-lucide="heart"></i> ${isWishlisted ? 'Saved' : 'Wishlist'}
+              </button>
+            </div>
+
+            ${item.type === 'bouquet' ? `
+              <a href="customize.html?preset=${encodeURIComponent(item.id)}" class="btn btn-outline-pink btn-block mb-3">
+                <i data-lucide="wand-2"></i> Customize This Bouquet in Studio
+              </a>
+            ` : ''}
+
+            <div style="border-top:1px solid rgba(217, 200, 234, 0.55); padding-top:1.1rem; font-size:0.85rem;">
+              <p><strong style="color:var(--ink-primary);">Care Note:</strong> ${item.careTips || 'Keep stems hydrated in fresh cool water away from direct noon heat.'}</p>
+              <p class="mt-1"><strong style="color:var(--ink-primary);">Delivery Privilege:</strong> Complimentary delivery on orders above ₹999 with hydration sleeves.</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-detail-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-detail-color]').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedColor = btn.getAttribute('data-detail-color');
+          document.getElementById('detail-color-text').textContent = selectedColor;
+        });
+      });
+
+      document.getElementById('detail-qty-dec').addEventListener('click', () => {
+        qty = Math.max(1, qty - 1);
+        document.getElementById('detail-qty-val').textContent = qty;
+      });
+      document.getElementById('detail-qty-inc').addEventListener('click', () => {
+        qty = Math.min(50, qty + 1);
+        document.getElementById('detail-qty-val').textContent = qty;
+      });
+      document.getElementById('detail-add-cart').addEventListener('click', () => {
+        window.CartStore.addItem({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          image: item.image,
+          unit: item.unit || 'bouquet',
+          selectedColor,
+          quantity: qty
+        });
+      });
+
+      const related = window.getAllCatalogItems()
+        .filter(p => p.id !== item.id && p.type === item.type)
+        .slice(0, 4);
+      document.getElementById('related-products-grid').innerHTML = related.map(window.renderProductCard).join('');
+      window.refreshIcons();
+
+      async function loadFlowerReviews() {
+        const listHost = document.getElementById('flower-reviews-list');
+        const badgeHost = document.getElementById('reviews-summary-badge');
+        const ref = item.backendId || item.name;
+        try {
+          const res = await window.FlowerMartAPI.request(`/api/reviews?flowerId=${encodeURIComponent(ref)}`);
+          const list = res.reviews || [];
+          badgeHost.textContent = list.length > 0
+            ? `${res.averageRating} ★ (${list.length} review${list.length === 1 ? '' : 's'})`
+            : 'No reviews yet';
+          listHost.innerHTML = list.length === 0
+            ? '<p class="text-muted">Be the first customer to review this bloom.</p>'
+            : list.map(r => `
+              <div style="padding:0.75rem 1rem; border:1px solid rgba(217,200,234,0.55); border-radius:14px; margin-bottom:0.65rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                  <strong>${r.customerName}</strong>
+                  <span class="badge badge-sage">${r.rating} / 5 ★</span>
+                </div>
+                <p style="font-size:0.88rem; margin-top:0.3rem;">${r.comment}</p>
+              </div>
+            `).join('');
+        } catch (e) {
+          badgeHost.textContent = `${item.rating} ?`;
+        }
+      }
+
+      const revForm = document.getElementById('flower-review-form');
+      if (revForm) {
+        revForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          if (!window.DemoSession.getToken()) {
+            window.showToast('Please sign in first to submit a flower review.', 'warning');
+            return;
+          }
+          try {
+            await window.FlowerMartAPI.request('/api/reviews', {
+              method: 'POST',
+              body: {
+                flowerId: item.backendId || item.name,
+                rating: Number(document.getElementById('rev-rating').value),
+                comment: document.getElementById('rev-comment').value.trim()
+              }
+            });
+            window.showToast('Thank you for your review!', 'success');
+            revForm.reset();
+            loadFlowerReviews();
+          } catch (err) {
+            window.showToast(err.message, 'warning');
+          }
+        });
+      }
+
+      window.addEventListener('flowermart:catalog-updated', () => {
+        const refreshed = window.findCatalogItemById(id) || item;
+        item.backendId = refreshed.backendId;
+        loadFlowerReviews();
+      });
+      loadFlowerReviews();
+    });
+  </script>
+</body>
+</html>

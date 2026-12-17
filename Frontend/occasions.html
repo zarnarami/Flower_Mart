@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop by Occasion — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Occasions</span></div>
+      <h1>Curated by Occasion</h1>
+      <p>Select a milestone or festival to discover matching pastel bouquets and fresh flowers.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="grid-4" id="occasions-page-grid"></div>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('occasions-page-grid');
+      if (!grid) return;
+
+      grid.innerHTML = window.FLOWER_MART_DATA.occasions.map(occ => `
+        <div class="occasion-card" style="justify-content:space-between;">
+          <div>
+            <div class="occasion-icon" style="margin:0 auto 0.85rem;"><i data-lucide="${occ.icon}"></i></div>
+            <h3>${occ.name}</h3>
+            <p style="margin-top:0.4rem;">${occ.desc}</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; width:100%; margin-top:0.85rem;">
+            <a href="bouquets.html?occasion=${encodeURIComponent(occ.name)}" class="btn btn-primary btn-sm" style="flex:1;">Bouquets</a>
+            <a href="flowers.html?occasion=${encodeURIComponent(occ.name)}" class="btn btn-secondary btn-sm" style="flex:1;">Flowers</a>
+          </div>
+        </div>
+      `).join('');
+      window.refreshIcons();
+    });
+  </script>
+</body>
+</html>

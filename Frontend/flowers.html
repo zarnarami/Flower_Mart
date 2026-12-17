@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flowers — Flower Mart | A Dream in Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261210" />
+  <link rel="stylesheet" href="css/components.css?v=20261210" />
+  <link rel="stylesheet" href="css/pages.css?v=20261210" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261217" />
+</head>
+<body>
+  <div id="shared-header-root"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Flowers</span></div>
+      <h1>Flowers</h1>
+      <p>Explore all 10 fresh flower varieties with individual pricing in ₹, real photography, and instant cart access.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <!-- Clean Search Bar (No Filter Controls) -->
+      <div class="shop-toolbar" style="margin-bottom:2rem;">
+        <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:240px;">
+          <i data-lucide="search" style="color:var(--rose-accent); flex-shrink:0;"></i>
+          <input type="search" id="flowers-search-input" class="form-control" placeholder="Search flowers by name (e.g., Red Rose, Lotus, Mogra, Kaner)..." aria-label="Search flowers" style="max-width:460px;" />
+          <button type="button" id="flowers-clear-search" class="btn btn-secondary btn-sm hidden">Clear</button>
+        </div>
+        <span id="flowers-results-count" class="text-muted" style="font-size:0.88rem; font-weight:600;">Showing 10 of 10 flowers</span>
+      </div>
+
+      <!-- All 10 Flower Product Cards -->
+      <div class="grid-4" id="flowers-catalog-grid"></div>
+
+      <div class="promo-split mt-4" style="margin-top:4rem;">
+        <div class="promo-content">
+          <span class="section-eyebrow">Bespoke Floristry</span>
+          <h2>Compose Multiple Varieties in One Dream Bouquet</h2>
+          <p>Blend any of our 10 fresh flowers—like Red Rose, Lotus, Marigold, Mogra, and Kaner—using exact per-flower pricing.</p>
+          <a href="customize.html" class="btn btn-primary mt-2">
+            <i data-lucide="wand-2"></i> Open Custom Bouquet Studio
+          </a>
+        </div>
+        <div class="promo-media">
+          <img src="assets/flowers/kaner.jpg" alt="Custom bouquet studio Kaner bloom" />
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="shared-footer-root"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/products.js?v=20261217"></script>
+  <script src="js/cart.js?v=20261217"></script>
+  <script src="js/wishlist.js?v=20261217"></script>
+  <script src="js/main.js?v=20261217"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('flowers-catalog-grid');
+      const searchInput = document.getElementById('flowers-search-input');
+      const clearBtn = document.getElementById('flowers-clear-search');
+      const countEl = document.getElementById('flowers-results-count');
+      let flowers = window.getAllCatalogItems();
+
+      const params = new URLSearchParams(window.location.search);
+      let query = (params.get('q') || params.get('flower') || '').trim();
+      const paramCategory = (params.get('category') || '').trim();
+      const paramOccasion = (params.get('occasion') || '').trim();
+
+      if (searchInput && query) {
+        searchInput.value = query;
+      }
+
+      function renderFlowers() {
+        let list = [...flowers];
+
+        if (paramCategory) {
+          list = list.filter(f => f.category.toLowerCase() === paramCategory.toLowerCase());
+        }
+        if (paramOccasion) {
+          list = list.filter(f => (f.occasions || []).some(o => o.toLowerCase() === paramOccasion.toLowerCase()));
+        }
+        if (query) {
+          const q = query.toLowerCase();
+          list = list.filter(f =>
+            f.name.toLowerCase().includes(q) ||
+            (f.hindiName && f.hindiName.toLowerCase().includes(q)) ||
+            f.description.toLowerCase().includes(q)
+          );
+        }
+
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', !query && !paramCategory && !paramOccasion);
+        }
+        if (countEl) {
+          countEl.textContent = `Showing ${list.length} of ${flowers.length} flowers`;
+        }
+
+        if (list.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <div class="empty-state-icon"><i data-lucide="search-x"></i></div>
+              <h3>No matching flowers found</h3>
+              <p>Try searching for Red Rose, Lotus, Marigold, Yellow Rose, Gerbera, Mogra, Hibiscus, Jasmine, Sunflower, or Kaner.</p>
+              <a href="flowers.html" class="btn btn-primary">Show All 10 Flowers</a>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = list.map(window.renderProductCard).join('');
+        }
+        window.refreshIcons();
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', e => {
+          query = e.target.value.trim();
+          renderFlowers();
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          window.location.href = 'flowers.html';
+        });
+      }
+
+      renderFlowers();
+      window.addEventListener('flowermart:catalog-updated', () => {
+        flowers = window.getAllCatalogItems();
+        renderFlowers();
+      });
+    });
+  </script>
+</body>
+</html>
